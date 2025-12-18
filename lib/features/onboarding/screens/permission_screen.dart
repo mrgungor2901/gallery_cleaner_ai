@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../app/routes.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/services/permission_service.dart';
 import '../../../core/services/preferences_service.dart';
 import '../../gallery/providers/gallery_provider.dart';
 
@@ -110,7 +111,14 @@ class _PermissionScreenState extends State<PermissionScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Tamam'),
+            child: const Text('İptal'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              PermissionService.openSettings();
+            },
+            child: const Text('Ayarları Aç'),
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../app/routes.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/services/permission_service.dart';
 import '../providers/gallery_provider.dart';
 import '../widgets/gallery_app_bar.dart';
 import '../widgets/gallery_stats.dart';
@@ -178,6 +179,11 @@ class _MainGalleryScreenState extends State<MainGalleryScreen> {
                 ElevatedButton(
                   onPressed: () => galleryProvider.requestPermission(),
                   child: const Text('İzin Ver'),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => PermissionService.openSettings(),
+                  child: const Text('Ayarları Aç'),
                 ),
               ],
             ),
