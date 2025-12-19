@@ -1,0 +1,4 @@
+## 2024-05-24 - Android 13+ Permission Handling
+**Vulnerability:** The application was requesting `Permission.storage` on all Android versions. On Android 13+ (SDK 33+), this permission is ineffective for accessing media files, as the OS requires granular permissions (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`). This results in a Denial of Service (DoS) for users on newer devices and violates the principle of least privilege.
+**Learning:** `permission_handler` does not automatically upgrade `Permission.storage` requests to `Permission.photos`/`Permission.videos` based on runtime SDK versions in all cases, or at least relying on explicit checks is safer. Checking `androidInfo.version.sdkInt` is crucial for cross-version Android support.
+**Prevention:** Always check `androidInfo.version.sdkInt` when dealing with file/media permissions on Android. Explicitly request `Permission.photos` and `Permission.videos` for SDK >= 33.
