@@ -72,6 +72,7 @@ class PhotoGrid extends StatelessWidget {
               right: 16,
               child: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
+                tooltip: 'Kapat',
                 icon: const Icon(
                   Icons.close,
                   color: Colors.white,
