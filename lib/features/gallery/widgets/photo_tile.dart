@@ -101,30 +101,35 @@ class _PhotoTileState extends State<PhotoTile> {
                 Positioned(
                   top: 8,
                   right: 8,
-                  child: GestureDetector(
-                    onTap: widget.onSelectionChanged,
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: widget.isSelected
-                            ? AppColors.primary
-                            : Colors.white.withValues(alpha: 0.8),
-                        shape: BoxShape.circle,
-                        border: Border.all(
+                  child: Semantics(
+                    label: widget.isSelected ? 'Seçimi Kaldır' : 'Seç',
+                    button: true,
+                    selected: widget.isSelected,
+                    child: GestureDetector(
+                      onTap: widget.onSelectionChanged,
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
                           color: widget.isSelected
                               ? AppColors.primary
-                              : AppColors.textTertiary,
-                          width: 2,
+                              : Colors.white.withValues(alpha: 0.8),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: widget.isSelected
+                                ? AppColors.primary
+                                : AppColors.textTertiary,
+                            width: 2,
+                          ),
                         ),
+                        child: widget.isSelected
+                            ? const Icon(
+                                Icons.check,
+                                size: 16,
+                                color: Colors.white,
+                              )
+                            : null,
                       ),
-                      child: widget.isSelected
-                          ? const Icon(
-                              Icons.check,
-                              size: 16,
-                              color: Colors.white,
-                            )
-                          : null,
                     ),
                   ),
                 ),
