@@ -101,8 +101,10 @@ class _GalleryAppBarState extends State<GalleryAppBar> {
             _isSearching ? Icons.close : Icons.search,
             color: AppColors.textPrimary,
           ),
+          tooltip: _isSearching ? 'Aramayı kapat' : 'Arama yap',
         ),
         PopupMenuButton<String>(
+          tooltip: 'Diğer seçenekler',
           icon: const Icon(
             Icons.more_vert,
             color: AppColors.textPrimary,
