@@ -14,31 +14,48 @@ class PermissionService {
     Permission permission;
 
     if (Platform.isAndroid) {
-      // Android için storage permission kullanıyoruz
-      permission = Permission.storage;
+      // Android 13+ support: Request granular permissions
+      // On older Android, these map to storage permission automatically
+      final Map<Permission, PermissionStatus> statuses = await [
+        Permission.photos,
+        Permission.videos,
+      ].request();
+
+      final photosGranted = statuses[Permission.photos]?.isGranted ?? false;
+      final videosGranted = statuses[Permission.videos]?.isGranted ?? false;
+
+      debugPrint('Permissions - Photos: $photosGranted, Videos: $videosGranted');
+
+      // We consider it granted if we have access to photos AND videos
+      // (or if one implies the other on older Android)
+      return photosGranted && videosGranted;
     } else {
       // iOS için photos permission
       permission = Permission.photos;
+
+      debugPrint('Requesting permission: $permission');
+      final status = await permission.request();
+      debugPrint('Permission status: $status');
+      debugPrint('Is granted: ${status.isGranted}');
+
+      return status.isGranted;
     }
-
-    debugPrint('Requesting permission: $permission');
-    final status = await permission.request();
-    debugPrint('Permission status: $status');
-    debugPrint('Is granted: ${status.isGranted}');
-
-    return status.isGranted;
   }
 
   static Future<bool> checkGalleryPermission() async {
-    Permission permission;
-
     if (Platform.isAndroid) {
-      permission = Permission.storage;
-    } else {
-      permission = Permission.photos;
+      final photosStatus = await Permission.photos.status;
+      final videosStatus = await Permission.videos.status;
+
+      debugPrint('Current permission status - Photos: $photosStatus, Videos: $videosStatus');
+
+      // On Android < 13, both map to storage, so they should match.
+      // On Android 13+, we need both.
+      return photosStatus.isGranted && videosStatus.isGranted;
     }
 
-    final status = await permission.status;
+    // iOS
+    final status = await Permission.photos.status;
     debugPrint('Current permission status: $status');
     debugPrint('Is granted: ${status.isGranted}');
 

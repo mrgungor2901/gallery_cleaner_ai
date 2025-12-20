@@ -1,0 +1,4 @@
+## 2024-05-31 - [Android 13+ Permission Handling]
+**Vulnerability:** The application was exclusively requesting `Permission.storage` (READ_EXTERNAL_STORAGE) on Android. On Android 13+ (SDK 33+), this permission no longer grants access to media files, leading to a denial of service or broken authorization flow.
+**Learning:** `permission_handler` maps `Permission.storage` to `READ_EXTERNAL_STORAGE`. For Android 13+, granular permissions (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`) are required. Requesting the broad `Permission.storage` violates Least Privilege on newer systems and fails functionally.
+**Prevention:** Always use specific media permissions (`Permission.photos`, `Permission.videos`) which `permission_handler` correctly maps to granular permissions on Android 13+ and falls back to storage permissions on older Android versions.
