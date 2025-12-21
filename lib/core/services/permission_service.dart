@@ -11,38 +11,44 @@ class PermissionService {
       return true;
     }
 
-    Permission permission;
-
     if (Platform.isAndroid) {
-      // Android için storage permission kullanıyoruz
-      permission = Permission.storage;
+      // Android 13+ support: Request granular permissions
+      // On older Android, these map to READ_EXTERNAL_STORAGE automatically
+      final statuses = await [
+        Permission.photos,
+        Permission.videos,
+      ].request();
+
+      // Check if either is granted.
+      // Ideally we want both, but if user grants one, we can show partial content.
+      // However, for simplicity and app stability, we return true if at least photos are granted
+      // or if both are granted.
+      final photosGranted = statuses[Permission.photos]?.isGranted ?? false;
+      final videosGranted = statuses[Permission.videos]?.isGranted ?? false;
+
+      return photosGranted || videosGranted;
     } else {
       // iOS için photos permission
-      permission = Permission.photos;
+      final permission = Permission.photos;
+      final status = await permission.request();
+      return status.isGranted;
     }
-
-    debugPrint('Requesting permission: $permission');
-    final status = await permission.request();
-    debugPrint('Permission status: $status');
-    debugPrint('Is granted: ${status.isGranted}');
-
-    return status.isGranted;
   }
 
   static Future<bool> checkGalleryPermission() async {
-    Permission permission;
-
     if (Platform.isAndroid) {
-      permission = Permission.storage;
+      // Check both permissions
+      final photosStatus = await Permission.photos.status;
+      final videosStatus = await Permission.videos.status;
+
+      // On Android < 13, both map to STORAGE, so if one is granted, the other is likely granted too.
+      // On Android 13+, they are separate.
+      return photosStatus.isGranted || videosStatus.isGranted;
     } else {
-      permission = Permission.photos;
+      final permission = Permission.photos;
+      final status = await permission.status;
+      return status.isGranted;
     }
-
-    final status = await permission.status;
-    debugPrint('Current permission status: $status');
-    debugPrint('Is granted: ${status.isGranted}');
-
-    return status.isGranted;
   }
 
   static Future<void> openSettings() async {
