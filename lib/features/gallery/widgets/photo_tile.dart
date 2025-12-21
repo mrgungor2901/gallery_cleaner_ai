@@ -99,32 +99,43 @@ class _PhotoTileState extends State<PhotoTile> {
               // Selection button
               if (widget.onSelectionChanged != null)
                 Positioned(
-                  top: 8,
-                  right: 8,
-                  child: GestureDetector(
-                    onTap: widget.onSelectionChanged,
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: widget.isSelected
-                            ? AppColors.primary
-                            : Colors.white.withValues(alpha: 0.8),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: widget.isSelected
-                              ? AppColors.primary
-                              : AppColors.textTertiary,
-                          width: 2,
+                  top: 0,
+                  right: 0,
+                  child: Semantics(
+                    label: widget.isSelected ? 'Seçimi kaldır' : 'Seç',
+                    button: true,
+                    child: GestureDetector(
+                      onTap: widget.onSelectionChanged,
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        color: Colors.transparent,
+                        alignment: Alignment.topRight,
+                        padding: const EdgeInsets.all(8),
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: widget.isSelected
+                                ? AppColors.primary
+                                : Colors.white.withValues(alpha: 0.8),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: widget.isSelected
+                                  ? AppColors.primary
+                                  : AppColors.textTertiary,
+                              width: 2,
+                            ),
+                          ),
+                          child: widget.isSelected
+                              ? const Icon(
+                                  Icons.check,
+                                  size: 16,
+                                  color: Colors.white,
+                                )
+                              : null,
                         ),
                       ),
-                      child: widget.isSelected
-                          ? const Icon(
-                              Icons.check,
-                              size: 16,
-                              color: Colors.white,
-                            )
-                          : null,
                     ),
                   ),
                 ),
@@ -134,16 +145,19 @@ class _PhotoTileState extends State<PhotoTile> {
                 Positioned(
                   bottom: 8,
                   right: 8,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Icon(
-                      Icons.play_arrow,
-                      color: Colors.white,
-                      size: 16,
+                  child: Semantics(
+                    label: 'Video',
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Icon(
+                        Icons.play_arrow,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                     ),
                   ),
                 ),
