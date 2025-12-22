@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 class GalleryService {
+  static final Map<String, Uint8List> _thumbnailCache = {};
+  static const int _maxCacheSize = 200;
+
   // Medya sayılarını al (sadece toplam sayı - çok hızlı!)
   static Future<Map<String, int>> getMediaCount() async {
     try {
@@ -113,9 +116,31 @@ class GalleryService {
   }
 
   static Future<Uint8List?> getPhotoThumbnail(AssetEntity asset) async {
-    return await asset.thumbnailDataWithSize(
-      const ThumbnailSize(100, 100), // Küçük thumbnail - çok hızlı
+    // Check in-memory cache first to avoid expensive Platform Channel calls
+    if (_thumbnailCache.containsKey(asset.id)) {
+      final data = _thumbnailCache[asset.id];
+      // Refresh key position for LRU (Least Recently Used) behavior
+      _thumbnailCache.remove(asset.id);
+      _thumbnailCache[asset.id] = data!;
+      return data;
+    }
+
+    // Fetch from native layer
+    // Increased size to 200x200 for better visual quality on high-density screens.
+    // The performance cost is mitigated by the new in-memory caching.
+    final data = await asset.thumbnailDataWithSize(
+      const ThumbnailSize(200, 200),
     );
+
+    if (data != null) {
+      // Enforce cache limit
+      if (_thumbnailCache.length >= _maxCacheSize) {
+        _thumbnailCache.remove(_thumbnailCache.keys.first);
+      }
+      _thumbnailCache[asset.id] = data;
+    }
+
+    return data;
   }
 
   static Future<Uint8List?> getPhotoData(AssetEntity asset) async {
@@ -125,6 +150,9 @@ class GalleryService {
   static Future<bool> deletePhoto(AssetEntity asset) async {
     try {
       final result = await PhotoManager.editor.deleteWithIds([asset.id]);
+      if (result.isNotEmpty) {
+        _thumbnailCache.remove(asset.id);
+      }
       return result.isNotEmpty;
     } catch (e) {
       debugPrint('Error deleting photo: $e');
@@ -136,6 +164,9 @@ class GalleryService {
     try {
       final ids = assets.map((asset) => asset.id).toList();
       final result = await PhotoManager.editor.deleteWithIds(ids);
+      for (final id in result) {
+        _thumbnailCache.remove(id);
+      }
       return result.length == assets.length;
     } catch (e) {
       debugPrint('Error deleting photos: $e');
