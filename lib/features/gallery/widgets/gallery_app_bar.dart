@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../providers/gallery_provider.dart';
 
@@ -56,7 +57,7 @@ class _GalleryAppBarState extends State<GalleryAppBar> {
                   onChanged: _onSearchChanged,
                   autofocus: true,
                   decoration: InputDecoration(
-                    hintText: 'Fotoğraf ara...',
+                    hintText: AppStrings.searchHint,
                     hintStyle: AppTextStyles.bodyMedium,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -78,7 +79,7 @@ class _GalleryAppBarState extends State<GalleryAppBar> {
                 ),
               )
             : const Text(
-                'Galeri',
+                AppStrings.galleryTitle,
                 style: AppTextStyles.heading2,
               ),
         background: Container(
@@ -97,12 +98,14 @@ class _GalleryAppBarState extends State<GalleryAppBar> {
       actions: [
         IconButton(
           onPressed: _toggleSearch,
+          tooltip: _isSearching ? AppStrings.closeSearch : AppStrings.search,
           icon: Icon(
             _isSearching ? Icons.close : Icons.search,
             color: AppColors.textPrimary,
           ),
         ),
         PopupMenuButton<String>(
+          tooltip: AppStrings.moreOptions,
           icon: const Icon(
             Icons.more_vert,
             color: AppColors.textPrimary,
@@ -124,7 +127,7 @@ class _GalleryAppBarState extends State<GalleryAppBar> {
                 children: [
                   Icon(Icons.refresh, size: 20),
                   SizedBox(width: 12),
-                  Text('Yenile'),
+                  Text(AppStrings.refresh),
                 ],
               ),
             ),
@@ -134,7 +137,7 @@ class _GalleryAppBarState extends State<GalleryAppBar> {
                 children: [
                   Icon(Icons.settings, size: 20),
                   SizedBox(width: 12),
-                  Text('Ayarlar'),
+                  Text(AppStrings.settings),
                 ],
               ),
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_text_styles.dart';
 
 class GalleryStats extends StatelessWidget {
@@ -34,7 +35,7 @@ class GalleryStats extends StatelessWidget {
             Expanded(
               child: _buildStatItem(
                 icon: Icons.photo_library,
-                label: 'Toplam Fotoğraf',
+                label: AppStrings.totalPhotos,
                 value: totalPhotos.toString(),
                 color: AppColors.primary,
                 onTap: onPhotosTap,
@@ -49,7 +50,7 @@ class GalleryStats extends StatelessWidget {
             Expanded(
               child: _buildStatItem(
                 icon: Icons.videocam,
-                label: 'Toplam Video',
+                label: AppStrings.totalVideos,
                 value: totalVideos.toString(),
                 color: AppColors.secondary,
                 onTap: onVideosTap,
@@ -64,7 +65,7 @@ class GalleryStats extends StatelessWidget {
             Expanded(
               child: _buildStatItem(
                 icon: Icons.visibility,
-                label: 'Görüntülenen',
+                label: AppStrings.displayed,
                 value: displayedPhotos.toString(),
                 color: AppColors.info,
                 onTap: onAllTap,
