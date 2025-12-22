@@ -11,38 +11,57 @@ class PermissionService {
       return true;
     }
 
-    Permission permission;
-
     if (Platform.isAndroid) {
-      // Android için storage permission kullanıyoruz
-      permission = Permission.storage;
+      // Android 13+ support: Request storage (legacy) and media permissions (new)
+      final statuses = await [
+        Permission.storage,
+        Permission.photos,
+        Permission.videos,
+      ].request();
+
+      debugPrint('Permission statuses: $statuses');
+
+      final storage = statuses[Permission.storage] ?? PermissionStatus.denied;
+      final photos = statuses[Permission.photos] ?? PermissionStatus.denied;
+      final videos = statuses[Permission.videos] ?? PermissionStatus.denied;
+
+      // Check if any relevant permission is granted or limited
+      if (_isApproved(storage) || _isApproved(photos) || _isApproved(videos)) {
+        return true;
+      }
+
+      return false;
     } else {
       // iOS için photos permission
-      permission = Permission.photos;
+      debugPrint('Requesting permission: ${Permission.photos}');
+      final status = await Permission.photos.request();
+      debugPrint('Permission status: $status');
+      return _isApproved(status);
     }
-
-    debugPrint('Requesting permission: $permission');
-    final status = await permission.request();
-    debugPrint('Permission status: $status');
-    debugPrint('Is granted: ${status.isGranted}');
-
-    return status.isGranted;
   }
 
   static Future<bool> checkGalleryPermission() async {
-    Permission permission;
-
     if (Platform.isAndroid) {
-      permission = Permission.storage;
+      final storageStatus = await Permission.storage.status;
+      final photosStatus = await Permission.photos.status;
+      final videosStatus = await Permission.videos.status;
+
+      debugPrint(
+          'Current permission statuses - Storage: $storageStatus, Photos: $photosStatus, Videos: $videosStatus');
+
+      if (_isApproved(storageStatus)) return true;
+      if (_isApproved(photosStatus) || _isApproved(videosStatus)) return true;
+
+      return false;
     } else {
-      permission = Permission.photos;
+      final status = await Permission.photos.status;
+      debugPrint('Current permission status: $status');
+      return _isApproved(status);
     }
+  }
 
-    final status = await permission.status;
-    debugPrint('Current permission status: $status');
-    debugPrint('Is granted: ${status.isGranted}');
-
-    return status.isGranted;
+  static bool _isApproved(PermissionStatus status) {
+    return status.isGranted || status.isLimited;
   }
 
   static Future<void> openSettings() async {
