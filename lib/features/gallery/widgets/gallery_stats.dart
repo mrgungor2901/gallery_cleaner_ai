@@ -12,6 +12,11 @@ class GalleryStats extends StatelessWidget {
   final bool isPhotosSelected;
   final bool isVideosSelected;
 
+  // Semantic hints
+  static const String _hintPhotos = 'Sadece fotoğrafları göster';
+  static const String _hintVideos = 'Sadece videoları göster';
+  static const String _hintAll = 'Tüm medyayı göster';
+
   const GalleryStats({
     super.key,
     required this.totalPhotos,
@@ -39,6 +44,7 @@ class GalleryStats extends StatelessWidget {
                 color: AppColors.primary,
                 onTap: onPhotosTap,
                 isSelected: isPhotosSelected,
+                semanticHint: _hintPhotos,
               ),
             ),
             Container(
@@ -54,6 +60,7 @@ class GalleryStats extends StatelessWidget {
                 color: AppColors.secondary,
                 onTap: onVideosTap,
                 isSelected: isVideosSelected,
+                semanticHint: _hintVideos,
               ),
             ),
             Container(
@@ -69,6 +76,7 @@ class GalleryStats extends StatelessWidget {
                 color: AppColors.info,
                 onTap: onAllTap,
                 isSelected: !isPhotosSelected && !isVideosSelected,
+                semanticHint: _hintAll,
               ),
             ),
           ],
@@ -84,41 +92,47 @@ class GalleryStats extends StatelessWidget {
     required Color color,
     VoidCallback? onTap,
     bool isSelected = false,
+    String? semanticHint,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.1) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          border: isSelected ? Border.all(color: color, width: 2) : null,
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: color,
-              size: 24,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: AppTextStyles.heading3.copyWith(
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      hint: semanticHint,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? color.withValues(alpha: 0.1) : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            border: isSelected ? Border.all(color: color, width: 2) : null,
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
                 color: color,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                size: 24,
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: AppTextStyles.bodySmall.copyWith(
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              const SizedBox(height: 8),
+              Text(
+                value,
+                style: AppTextStyles.heading3.copyWith(
+                  color: color,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );
