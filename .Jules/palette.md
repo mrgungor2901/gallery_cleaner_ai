@@ -1,0 +1,3 @@
+## 2024-05-23 - Accessibility Labels and Turkish Localization
+**Learning:** This application uses hardcoded Turkish strings for its UI, and does not yet have a formal localization system (l10n/i18n). When adding accessibility labels (tooltips, semantics), they must match the existing language (Turkish) rather than English to ensure a consistent experience for users, even if the code structure suggests English conventions.
+**Action:** When adding UX improvements, inspect surrounding code for hardcoded strings. If found, match the language (Turkish). Do not introduce English UI text unless the app is being internationalized.
