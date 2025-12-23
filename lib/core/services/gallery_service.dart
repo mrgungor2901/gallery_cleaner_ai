@@ -2,6 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 class GalleryService {
+  // LRU Cache for thumbnails
+  static final Map<String, Uint8List> _thumbnailCache = {};
+  static const int _cacheLimit = 200;
+
   // Medya sayılarını al (sadece toplam sayı - çok hızlı!)
   static Future<Map<String, int>> getMediaCount() async {
     try {
@@ -113,9 +117,27 @@ class GalleryService {
   }
 
   static Future<Uint8List?> getPhotoThumbnail(AssetEntity asset) async {
-    return await asset.thumbnailDataWithSize(
+    // Check cache first
+    if (_thumbnailCache.containsKey(asset.id)) {
+      final data = _thumbnailCache.remove(asset.id)!;
+      _thumbnailCache[asset.id] = data; // Re-insert to mark as recently used
+      return data;
+    }
+
+    final data = await asset.thumbnailDataWithSize(
       const ThumbnailSize(100, 100), // Küçük thumbnail - çok hızlı
     );
+
+    if (data != null) {
+      // Add to cache
+      if (_thumbnailCache.length >= _cacheLimit) {
+        final oldestKey = _thumbnailCache.keys.first;
+        _thumbnailCache.remove(oldestKey);
+      }
+      _thumbnailCache[asset.id] = data;
+    }
+
+    return data;
   }
 
   static Future<Uint8List?> getPhotoData(AssetEntity asset) async {
@@ -125,6 +147,9 @@ class GalleryService {
   static Future<bool> deletePhoto(AssetEntity asset) async {
     try {
       final result = await PhotoManager.editor.deleteWithIds([asset.id]);
+      if (result.isNotEmpty) {
+        _thumbnailCache.remove(asset.id);
+      }
       return result.isNotEmpty;
     } catch (e) {
       debugPrint('Error deleting photo: $e');
@@ -136,6 +161,11 @@ class GalleryService {
     try {
       final ids = assets.map((asset) => asset.id).toList();
       final result = await PhotoManager.editor.deleteWithIds(ids);
+      if (result.length == assets.length) {
+        for (final id in ids) {
+          _thumbnailCache.remove(id);
+        }
+      }
       return result.length == assets.length;
     } catch (e) {
       debugPrint('Error deleting photos: $e');
